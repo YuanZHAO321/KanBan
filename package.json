@@ -1,0 +1,49 @@
+{
+  "name": "revision-kanban",
+  "version": "1.0.0",
+  "description": "復習看板 · Revision Kanban for the long term",
+  "main": "main.js",
+  "author": "zhaoyuan",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac"
+  },
+  "build": {
+    "appId": "com.zhaoyuan.revision-kanban",
+    "productName": "復習看板",
+    "files": [
+      "main.js",
+      "revision-kanban.html"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.icns",
+      "identity": null,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "dmg": {
+      "title": "復習看板"
+    }
+  },
+  "devDependencies": {
+    "electron": "^42.4.0",
+    "electron-builder": "^26.15.2"
+  }
+}
