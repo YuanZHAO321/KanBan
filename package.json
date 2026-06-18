@@ -14,7 +14,7 @@
     "productName": "復習看板",
     "files": [
       "main.js",
-      "revision-kanban.html",
+      "index.html",
       "manifest.webmanifest",
       "sw.js",
       "icons/**"

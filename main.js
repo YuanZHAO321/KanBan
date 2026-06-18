@@ -20,7 +20,7 @@ function createWindow() {
     }
   });
 
-  win.loadFile(path.join(__dirname, "revision-kanban.html"));
+  win.loadFile(path.join(__dirname, "index.html"));
 
   // external links (if any ever appear) open in the default browser
   win.webContents.setWindowOpenHandler(({ url }) => {

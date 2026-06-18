@@ -22,7 +22,7 @@
 
 **Windows**:运行安装程序,可自选安装目录。SmartScreen 弹窗时点 **「更多信息」→「仍要运行」**。
 
-不想装 App?仓库里的 `revision-kanban.html` 用浏览器打开即可,功能完全一致。
+不想装 App?仓库里的 `index.html` 用浏览器打开即可,功能完全一致;或直接访问在线版 <https://yuanzhao321.github.io/KanBan/>。
 
 ## 🔐 SHA-256 校验
 

@@ -1,12 +1,12 @@
 /* 復習看板 · service worker — offline-first PWA shell */
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = `revision-kanban-${VERSION}`;
 
 /* App shell: everything needed to run fully offline.
    Paths are relative to the service worker scope (the site root). */
 const SHELL = [
   "./",
-  "./revision-kanban.html",
+  "./index.html",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

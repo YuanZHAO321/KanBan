@@ -22,7 +22,7 @@ A wabi-sabi style revision kanban for the long term — single-file web app, als
 |:---:|:---:|:---:|:---:|
 | 待复习 | 复习中 | 需巩固 | 已掌握 |
 
-整个应用是**一个 HTML 文件**(`revision-kanban.html`),无任何运行时依赖——双击就能在浏览器里用,也可以打包成 macOS / Windows 桌面应用。
+整个应用是**一个 HTML 文件**(`index.html`),无任何运行时依赖——双击就能在浏览器里用,也可以打包成 macOS / Windows 桌面应用。
 
 ## 功能
 
@@ -41,10 +41,14 @@ A wabi-sabi style revision kanban for the long term — single-file web app, als
 
 ## 使用方式
 
-### 方式一:浏览器直接打开
+### 方式一:在线使用 / 浏览器直接打开
+
+在线版(GitHub Pages):**<https://yuanzhao321.github.io/KanBan/>**
+
+或本地直接打开文件:
 
 ```bash
-open revision-kanban.html
+open index.html
 ```
 
 无需安装任何东西。数据保存在浏览器 `localStorage` 中。
@@ -61,13 +65,21 @@ python3 -m http.server 8080
 npx serve .
 ```
 
-然后浏览器打开 `http://localhost:8080/revision-kanban.html`:
+然后浏览器打开 `http://localhost:8080/`(或线上地址 <https://yuanzhao321.github.io/KanBan/>):
 
 - **桌面 Chrome / Edge**:地址栏右侧点击「安装」图标(⊕)
 - **iOS Safari**:分享 →「添加到主屏幕」
 - **Android Chrome**:菜单 →「安装应用 / 添加到主屏幕」
 
-部署到任意静态托管(GitHub Pages、Vercel、Netlify 等)后,访客同样可直接安装。
+本仓库已可直接部署到 GitHub Pages(根目录即站点根),访客打开上面的线上地址即可安装。
+
+#### 设备适配
+
+界面针对多种设备做了优化:
+
+- **iPad 横屏(主要)/ 桌面浏览器** — 四列自适应铺满宽度,无需横向滚动
+- **iPhone / 窄屏** — 单列聚焦,左右滑动切换列,自动吸附
+- **触屏(iPad / iPhone / 安卓)** — **长按卡片即可拖拽**到任意列或列内排序(桌面端继续支持鼠标拖拽);加大的点按目标、贴合刘海与底部指示条的安全区、避免输入框聚焦时被放大
 
 ### 方式三:桌面 App(macOS / Windows)
 
@@ -106,7 +118,7 @@ npx electron-builder --mac --win  # macOS 与 Windows 一起打包
 
 ```
 .
-├── revision-kanban.html   # 应用本体(HTML + CSS + JS,单文件)
+├── index.html             # 应用本体(HTML + CSS + JS,单文件)
 ├── manifest.webmanifest   # PWA 清单(名称、图标、显示模式)
 ├── sw.js                  # Service Worker(离线缓存:页面 + 字体 + 图标)
 ├── icons/                 # PWA 图标(192 / 512 / maskable / apple-touch)

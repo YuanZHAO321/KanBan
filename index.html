@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="復習看板">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,6 +35,7 @@
     --gothic:"Zen Kaku Gothic New","Hiragino Sans","PingFang SC","Microsoft YaHei",-apple-system,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
   html,body{height:100%;}
   body{
     font-family:var(--gothic);
@@ -47,6 +50,8 @@
     background-position:right -140px bottom -140px,0 0,0 0,0 0;
     background-attachment:fixed,scroll,scroll,scroll;
     min-height:100vh;
+    min-height:100dvh;
+    overscroll-behavior:none;
     display:flex;flex-direction:column;
     -webkit-font-smoothing:antialiased;
   }
@@ -103,6 +108,7 @@
   .board{
     flex:1;display:flex;gap:14px;padding:18px 20px 28px;
     overflow-x:auto;scroll-snap-type:x proximity;align-items:flex-start;
+    overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
   }
   .col{
     flex:0 0 286px;scroll-snap-align:start;
@@ -125,7 +131,7 @@
   .col.c1 .col-kanji{color:#2f4858;}
   .col.c2 .col-kanji{color:var(--shu);}
   .col.c3 .col-kanji{color:#7c8a4e;}
-  .cards{padding:10px;display:flex;flex-direction:column;gap:9px;overflow-y:auto;min-height:60px;}
+  .cards{padding:10px;display:flex;flex-direction:column;gap:9px;overflow-y:auto;min-height:60px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
   .empty-col{
     writing-mode:vertical-rl;font-size:13px;color:var(--ink-faint);
     margin:12px auto;font-family:var(--mincho);letter-spacing:8px;user-select:none;
@@ -181,7 +187,7 @@
   .modal{
     background:var(--paper);border:1px solid var(--line);border-radius:12px;
     width:100%;max-width:380px;padding:22px;box-shadow:0 16px 48px rgba(0,0,0,.25);
-    max-height:90vh;overflow-y:auto;animation:pop .22s cubic-bezier(.2,.9,.3,1.2);
+    max-height:90vh;max-height:90dvh;overflow-y:auto;animation:pop .22s cubic-bezier(.2,.9,.3,1.2);
   }
   @keyframes pop{from{opacity:0;transform:scale(.95) translateY(8px)}to{opacity:1;transform:none}}
   .modal h2{font-family:var(--mincho);font-size:19px;font-weight:600;letter-spacing:1px;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
@@ -219,6 +225,70 @@
   footer .save-state{margin-left:auto;font-family:var(--mincho);letter-spacing:1px;}
   ::-webkit-scrollbar{height:8px;width:8px;}
   ::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
+
+  /* ===================== device optimization ===================== */
+
+  /* Wide screens — iPad landscape (primary), Mac/Win desktop:
+     the four columns flex to fill the width, no sideways scrolling. */
+  @media (min-width:900px){
+    .board{overflow-x:hidden;justify-content:center;}
+    .col{flex:1 1 0;min-width:0;max-width:380px;}
+  }
+
+  /* Tablet portrait & phones keep fixed-width columns that snap when scrolled. */
+  @media (max-width:899px){
+    .board{scroll-snap-type:x mandatory;}
+  }
+
+  /* Phones: slim the header & footer, one focused column per screen. */
+  @media (max-width:560px){
+    header{padding-top:16px;padding-bottom:12px;}
+    h1{font-size:22px;}
+    .sub{display:none;}
+    .bar{width:120px;}
+    .board{padding-top:14px;padding-bottom:22px;gap:10px;}
+    .col{flex-basis:82vw;max-width:340px;}
+    footer{flex-wrap:wrap;gap:8px;}
+    .footer-hint{display:none;}
+  }
+
+  /* Touch devices (iPad / iPhone / Android): bigger hit targets, no sticky hover. */
+  @media (hover:none),(pointer:coarse){
+    .icon{width:36px;height:32px;font-size:16px;}
+    .move{gap:4px;}
+    .card-foot{gap:4px;margin-top:11px;padding-top:9px;}
+    .chip{padding:8px 14px;font-size:13px;}
+    .btn{padding:9px 16px;font-size:14px;}
+    .sw{width:34px;height:34px;}
+    .subj-item button{font-size:20px;padding:4px 8px;}
+    .card{cursor:default;-webkit-touch-callout:none;}
+    /* keep long-press from triggering text selection instead of a drag */
+    .card-top,.card-title,.card-note{-webkit-user-select:none;user-select:none;}
+    .card:hover{box-shadow:0 1px 2px rgba(43,42,38,.05);transform:none;}
+    .icon:hover{background:transparent;color:var(--ink-faint);}
+    .btn:hover{background:var(--ink);}
+    .btn.ghost:hover{color:var(--ink-soft);border-color:var(--line);}
+    /* inputs ≥16px so iOS doesn't auto-zoom on focus */
+    input[type=text],textarea,select,input[type=date]{font-size:16px;}
+  }
+
+  /* Floating clone that follows the finger during a touch drag. */
+  .drag-ghost{
+    position:fixed;z-index:100;margin:0;pointer-events:none;
+    box-shadow:0 12px 30px rgba(43,42,38,.28);
+    transform:rotate(2deg) scale(1.03);opacity:.95;animation:none;
+  }
+
+  /* Safe-area insets for notch / home-indicator in standalone PWA. */
+  @supports(padding:max(0px)){
+    header{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));}
+    .board{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));}
+    footer{
+      padding-left:max(20px,env(safe-area-inset-left));
+      padding-right:max(20px,env(safe-area-inset-right));
+      padding-bottom:max(10px,env(safe-area-inset-bottom));
+    }
+  }
 </style>
 </head>
 <body>
@@ -249,7 +319,7 @@
     <button class="btn ghost" id="exportBtn" style="font-size:11px;padding:5px 10px;">导出</button>
     <button class="btn ghost" id="importBtn" style="font-size:11px;padding:5px 10px;">导入</button>
     <input type="file" id="importFile" accept=".json,application/json" style="display:none">
-    <span>拖拽卡片移动或排序 · 数据自动保存</span>
+    <span class="footer-hint">拖拽卡片移动或排序 · 数据自动保存</span>
     <span class="save-state" id="saveState">已保存</span>
   </footer>
 
@@ -501,7 +571,85 @@ function cardEl(card, ci){
   };
   el.querySelector(".left").onclick = ()=> moveCard(card.id, -1);
   el.querySelector(".right").onclick = ()=> moveCard(card.id, 1);
+  attachTouchDrag(el, card);
   return el;
+}
+
+/* ---------- touch drag-and-drop ----------
+   HTML5 DnD doesn't fire on touch screens, so on iPad/iPhone/Android a long-press
+   lifts the card into a floating clone that can be dropped into any column (and
+   reordered within one). Quick taps and short drags stay as scrolls / button taps. */
+function attachTouchDrag(el, card){
+  const board = $("#board");
+  let timer=null, dragging=false, ghost=null;
+  let startX=0, startY=0, offX=0, offY=0;
+
+  function colAt(x,y){
+    if(ghost) ghost.style.visibility="hidden";
+    const below = document.elementFromPoint(x,y);
+    if(ghost) ghost.style.visibility="";
+    return below && below.closest(".col");
+  }
+  function place(x,y){ ghost.style.left=(x-offX)+"px"; ghost.style.top=(y-offY)+"px"; }
+
+  function begin(t){
+    dragging=true;
+    const r = el.getBoundingClientRect();
+    offX = t.clientX-r.left; offY = t.clientY-r.top;
+    ghost = el.cloneNode(true);
+    ghost.classList.add("drag-ghost");
+    ghost.classList.remove("dragging");
+    ghost.style.width = r.width+"px";
+    document.body.appendChild(ghost);
+    el.classList.add("dragging");
+    place(t.clientX, t.clientY);
+    if(navigator.vibrate) navigator.vibrate(8);
+  }
+  function onMove(e){
+    const t = e.touches[0];
+    if(!dragging){
+      if(Math.abs(t.clientX-startX)>10 || Math.abs(t.clientY-startY)>10){ clearTimeout(timer); teardown(); }
+      return;
+    }
+    e.preventDefault();
+    place(t.clientX, t.clientY);
+    const col = colAt(t.clientX, t.clientY);
+    document.querySelectorAll(".col.drag-over").forEach(c=>{ if(c!==col) c.classList.remove("drag-over"); });
+    if(col) col.classList.add("drag-over");
+    // auto-scroll the board horizontally when dragging near an edge (phones)
+    const b = board.getBoundingClientRect(), edge = 46;
+    if(t.clientX < b.left+edge) board.scrollLeft -= 14;
+    else if(t.clientX > b.right-edge) board.scrollLeft += 14;
+  }
+  function onEnd(e){
+    if(dragging){
+      const t = (e.changedTouches && e.changedTouches[0]) || {};
+      const col = colAt(t.clientX, t.clientY);
+      if(col){
+        const box = col.querySelector(".cards");
+        dropCard(card.id, col.dataset.col, cardAfterY(box, t.clientY));
+      }
+    }
+    teardown();
+  }
+  function teardown(){
+    clearTimeout(timer); timer=null; dragging=false;
+    if(ghost){ ghost.remove(); ghost=null; }
+    el.classList.remove("dragging");
+    document.querySelectorAll(".col.drag-over").forEach(c=>c.classList.remove("drag-over"));
+    document.removeEventListener("touchmove", onMove, {passive:false});
+    document.removeEventListener("touchend", onEnd);
+    document.removeEventListener("touchcancel", onEnd);
+  }
+  el.addEventListener("touchstart", e=>{
+    if(e.touches.length!==1) return;
+    if(e.target.closest(".card-foot")) return;   // let edit/delete/move buttons tap
+    const t = e.touches[0]; startX=t.clientX; startY=t.clientY;
+    timer = setTimeout(()=>begin(t), 180);
+    document.addEventListener("touchmove", onMove, {passive:false});
+    document.addEventListener("touchend", onEnd);
+    document.addEventListener("touchcancel", onEnd);
+  }, {passive:true});
 }
 
 function moveCard(id, dir){
