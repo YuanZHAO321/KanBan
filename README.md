@@ -49,15 +49,35 @@ open revision-kanban.html
 
 无需安装任何东西。数据保存在浏览器 `localStorage` 中。
 
-### 方式二:桌面 App(macOS / Windows)
+### 方式二:安装为 PWA(可离线 · 手机/桌面)
+
+本应用是一个 **PWA(渐进式 Web 应用)**:可「添加到主屏幕 / 安装」,拥有独立窗口、应用图标,并**完全离线可用**(首次联网后,页面、字体、图标都会被 Service Worker 缓存)。
+
+PWA 需要通过 http(s) 提供服务(`file://` 下 Service Worker 不生效)。本地起一个静态服务器即可:
+
+```bash
+# 任选其一,在项目目录下运行
+python3 -m http.server 8080
+npx serve .
+```
+
+然后浏览器打开 `http://localhost:8080/revision-kanban.html`:
+
+- **桌面 Chrome / Edge**:地址栏右侧点击「安装」图标(⊕)
+- **iOS Safari**:分享 →「添加到主屏幕」
+- **Android Chrome**:菜单 →「安装应用 / 添加到主屏幕」
+
+部署到任意静态托管(GitHub Pages、Vercel、Netlify 等)后,访客同样可直接安装。
+
+### 方式三:桌面 App(macOS / Windows)
 
 从 [Releases](../../releases) 下载对应平台的安装包:
 
 | 平台 | 文件 |
 |---|---|
-| macOS(Apple Silicon) | `KanBan-1.0.0-arm64.dmg` |
-| macOS(Intel) | `KanBan-1.0.0-x64.dmg` |
-| Windows 10/11(x64) | `KanBan-Setup-1.0.0.exe` |
+| macOS(Apple Silicon) | `復習看板-1.0.0-arm64.dmg` |
+| macOS(Intel) | `復習看板-1.0.0.dmg` |
+| Windows 10/11(x64) | `復習看板-Setup-1.0.0.exe` |
 
 或自行构建:
 
@@ -87,6 +107,9 @@ npx electron-builder --mac --win  # macOS 与 Windows 一起打包
 ```
 .
 ├── revision-kanban.html   # 应用本体(HTML + CSS + JS,单文件)
+├── manifest.webmanifest   # PWA 清单(名称、图标、显示模式)
+├── sw.js                  # Service Worker(离线缓存:页面 + 字体 + 图标)
+├── icons/                 # PWA 图标(192 / 512 / maskable / apple-touch)
 ├── main.js                # Electron 主进程
 ├── package.json
 ├── build/
